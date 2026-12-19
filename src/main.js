@@ -1,4 +1,9 @@
-import { getLoadProblem, initStore, setSaveErrorHandler } from "./core/store.js";
+import {
+  getLoadProblem,
+  initStore,
+  setPendingWeekHandler,
+  setSaveErrorHandler,
+} from "./core/store.js";
 import { dialogOpen } from "./ui/dom.js";
 import { initEditor } from "./ui/editor.js";
 import { render } from "./ui/grid.js";
@@ -25,10 +30,10 @@ function saveErrorMessage(e) {
 }
 
 setSaveErrorHandler((e) => toast(saveErrorMessage(e), 10000));
-
-await initStore();
+setPendingWeekHandler(() => render());
 
 initTheme();
+initStore();
 initModals();
 initToolbar();
 initEditor();

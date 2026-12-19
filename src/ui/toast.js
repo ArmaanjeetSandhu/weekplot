@@ -63,7 +63,7 @@ export function undoable(msg, fn) {
   const el = $("toast");
   el.innerHTML =
     esc(msg) +
-    ` <button style="margin-left:10px;border:0;background:transparent;color:inherit;text-decoration:underline;font-weight:700;pointer-events:auto" id="undoBtn">Undo</button>`;
+    ` <button class="toast-undo" id="undoBtn">Undo</button>`;
   el.style.pointerEvents = "auto";
   showToast();
   clearTimeout(toastT);

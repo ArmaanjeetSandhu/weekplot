@@ -50,7 +50,14 @@ export function getLoadProblem() {
   return loadProblem;
 }
 
-export async function initStore() {
+let edited = false;
+let onPendingWeek = null;
+
+export function setPendingWeekHandler(fn) {
+  onPendingWeek = fn;
+}
+
+export function initStore() {
   let week;
   let raw = null;
   try {
@@ -74,12 +81,15 @@ export async function initStore() {
     }
   }
   if (!week) {
-    try {
-      week = await loadSample();
-    } catch (e) {
-      console.warn("Couldn't load the sample week:", e);
-      week = blankWeek();
-    }
+    setState(blankWeek());
+    loadSample()
+      .then((sample) => {
+        if (edited) return;
+        setState(sample);
+        onPendingWeek?.();
+      })
+      .catch((e) => console.warn("Couldn't load the sample week:", e));
+    return state;
   }
   return setState(week);
 }
@@ -109,6 +119,7 @@ function writeNow() {
 }
 
 export function save() {
+  edited = true;
   if (savingBlocked) return;
   clearTimeout(saveT);
   saveT = setTimeout(writeNow, SAVE_DELAY);

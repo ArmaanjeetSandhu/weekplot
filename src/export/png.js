@@ -80,7 +80,14 @@ const TITLE_FONT = '800 40px "Bricolage Grotesque", system-ui, sans-serif',
 async function loadCanvasFonts(days) {
   if (!document.fonts?.load) return;
   const evText = state.events
-    .map((ev) => [ev.icon, ev.title, ev.note, segRange({ev:ev,contIn:False,contOut:ev.end>1440})].join(" "))
+    .map((ev) =>
+      [
+        ev.icon,
+        ev.title,
+        ev.note,
+        segRange({ ev, contIn: false, contOut: ev.end > 1440 }),
+      ].join(" "),
+    )
     .join(" ");
   const loads = [
     [TITLE_FONT, state.title],

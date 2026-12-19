@@ -738,6 +738,15 @@ legend {
 .toast.top.show {
   transform: translate(-50%, 0);
 }
+.toast-undo {
+  margin-left: 10px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-decoration: underline;
+  font-weight: 700;
+  pointer-events: auto;
+}
 
 @media (max-width: 760px) {
   .btn .lbl-sm-hide {
