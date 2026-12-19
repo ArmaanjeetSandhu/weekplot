@@ -1,7 +1,7 @@
 import { COLORS, DAYS } from "../constants.js";
 import { layoutDay, segmentsFor, visibleDays } from "../core/layout.js";
 import { state } from "../core/store.js";
-import { fmtHour, range } from "../ui/format.js";
+import { fmtHour, segRange } from "../ui/format.js";
 
 function mix(hex, pct, base) {
   const p = (h) => [1, 3, 5].map((i) => Number.parseInt(h.slice(i, i + 2), 16));
@@ -59,7 +59,7 @@ function drawEvent(ctx, it, geom) {
   if (bh < 44) {
     ctx.font = '700 14px "Atkinson Hyperlegible", system-ui, sans-serif';
     ctx.fillText(
-      fitText(ctx, icon + ev.title + "  " + range(ev), bw - 16),
+      fitText(ctx, icon + ev.title + "  " + segRange(it), bw - 16),
       x + 12,
       y + bh / 2 + 5,
     );
@@ -67,7 +67,7 @@ function drawEvent(ctx, it, geom) {
     ctx.font = '700 15px "Atkinson Hyperlegible", system-ui, sans-serif';
     ctx.fillText(fitText(ctx, icon + ev.title, bw - 16), x + 12, y + 21);
     ctx.font = '400 13px "Atkinson Hyperlegible", system-ui, sans-serif';
-    ctx.fillText(fitText(ctx, range(ev), bw - 16), x + 12, y + 39);
+    ctx.fillText(fitText(ctx, segRange(it), bw - 16), x + 12, y + 39);
     if (ev.note && bh > 64)
       ctx.fillText(fitText(ctx, ev.note, bw - 16), x + 12, y + 57);
   }
@@ -80,7 +80,7 @@ const TITLE_FONT = '800 40px "Bricolage Grotesque", system-ui, sans-serif',
 async function loadCanvasFonts(days) {
   if (!document.fonts?.load) return;
   const evText = state.events
-    .map((ev) => [ev.icon, ev.title, ev.note, range(ev)].join(" "))
+    .map((ev) => [ev.icon, ev.title, ev.note, segRange({ev:ev,contIn:False,contOut:ev.end>1440})].join(" "))
     .join(" ");
   const loads = [
     [TITLE_FONT, state.title],

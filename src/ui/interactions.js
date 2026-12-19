@@ -170,8 +170,12 @@ function moveEvent(e, H, base, maxM) {
     ge = Math.min(ns + dur, 1440, maxM);
   drag.ghost.style.top = ((gs - base) / 60) * H + 1 + "px";
   drag.ghost.style.height = Math.max(18, ((ge - gs) / 60) * H - 2) + "px";
-  const rs = ns < 0 ? ns + 1440 : ns;
-  drag.ghost.querySelector(".h").textContent = rangeOf(rs, rs + dur);
+  const prevDay = ns < 0;
+  const rs = prevDay ? ns + 1440 : ns;
+  drag.ghost.querySelector(".h").textContent = rangeOf(rs, rs + dur, {
+    prevDay,
+    nextDay: rs + dur > 1440,
+  });
 }
 
 function moveResize(e, H, base, maxM) {
@@ -185,7 +189,11 @@ function moveResize(e, H, base, maxM) {
   drag.el.style.height =
     Math.max(18, ((Math.min(ne, maxM) - s) / 60) * H - 2) + "px";
   const h = drag.el.querySelector(".h");
-  if (h) h.textContent = rangeOf(drag.ev.start, drag.newEnd);
+  if (h)
+    h.textContent = rangeOf(drag.ev.start, drag.newEnd, {
+      prevDay: !!drag.off,
+      nextDay: drag.newEnd > 1440,
+    });
 }
 
 function moveResizeTop(e, H, base, maxM) {
@@ -200,7 +208,11 @@ function moveResizeTop(e, H, base, maxM) {
   drag.el.style.top = ((ns - base) / 60) * H + 1 + "px";
   drag.el.style.height = Math.max(18, ((segEnd - ns) / 60) * H - 2) + "px";
   const h = drag.el.querySelector(".h");
-  if (h) h.textContent = rangeOf(ns, end);
+  if (h)
+    h.textContent = rangeOf(ns, end, {
+      prevDay: false,
+      nextDay: end > 1440,
+    });
 }
 
 function onPointerMove(e) {

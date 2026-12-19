@@ -3,7 +3,7 @@ import { layoutDay, segmentsFor, visibleDays } from "../core/layout.js";
 import { state } from "../core/store.js";
 import { todayIdx } from "../core/time.js";
 import { $, esc } from "./dom.js";
-import { fmt, fmtHour, range } from "./format.js";
+import { fmt, fmtHour, segRange } from "./format.js";
 
 export function hourHeight() {
   return (
@@ -97,14 +97,19 @@ function eventHTML(it, d, base, maxM, H) {
     (short ? " short" : "") +
     (it.contOut ? " cont-out" : "") +
     (it.contIn ? " cont-in" : "");
-  const shortTime = it.contIn ? "until " + fmt(ev.end) : fmt(ev.start);
+  const shortTime = it.contIn
+    ? "previous day – until " + fmt(ev.end)
+    : it.contOut
+      ? fmt(ev.start) + " – continues"
+      : fmt(ev.start);
   const style =
     `--c:${COLORS[ev.color]};top:${top + 1}px;height:${height}px;` +
     `left:calc(${left}% + 3px);width:calc(${w}% - 6px)`;
   const noteLabel = ev.note ? ", " + esc(ev.note) : "";
-  const label = `${esc(ev.title)}, ${DAYS[it.anchor]} ${range(ev)}${noteLabel}. Edit`;
+  const timeLabel = segRange(it);
+  const label = `${esc(ev.title)}, ${DAYS[it.anchor]} ${timeLabel}${noteLabel}. Edit`;
   const icon = ev.icon ? ev.icon + " " : "";
-  const time = short ? shortTime : range(ev);
+  const time = short ? shortTime : timeLabel;
   const note =
     !short && ev.note && height > 70
       ? `<span class="n">${esc(ev.note)}</span>`
