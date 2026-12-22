@@ -1,7 +1,7 @@
 import { COLORS, DAYS } from "../constants.js";
 import { layoutDay, segmentsFor, visibleDays } from "../core/layout.js";
 import { state } from "../core/store.js";
-import { fmtHour, segRange } from "../ui/format.js";
+import { fmtHour, segRange } from "../core/format.js";
 
 function mix(hex, pct, base) {
   const p = (h) => [1, 3, 5].map((i) => Number.parseInt(h.slice(i, i + 2), 16));

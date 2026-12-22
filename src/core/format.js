@@ -1,5 +1,5 @@
-import { formatHour, formatMinutes } from "../core/time.js";
-import { state } from "../core/store.js";
+import { formatHour, formatMinutes } from "./time.js";
+import { state } from "./store.js";
 
 export const fmt = (m) => formatMinutes(m, state.settings.h24);
 export const fmtHour = (h) => formatHour(h, state.settings.h24);

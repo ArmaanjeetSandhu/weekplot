@@ -1,14 +1,19 @@
 import { visibleFocusDay } from "./core/layout.js";
+import { notify } from "./core/notify.js";
 import { save, setState, snapshot, state } from "./core/store.js";
-import { render } from "./ui/grid.js";
-import { undoable } from "./ui/toast.js";
+
+let renderer = () => {};
+
+export function setRenderer(fn) {
+  renderer = fn;
+}
 
 export function update(mutate, { redraw = true, undo } = {}) {
   mutate(state);
   state.settings.focusDay = visibleFocusDay(state.settings);
   save();
-  if (redraw) render();
-  if (undo) undoable(undo.message, () => update(undo.revert));
+  if (redraw) renderer();
+  if (undo) notify(undo.message, () => update(undo.revert));
 }
 
 export function deleteEvent(ev, afterRender) {

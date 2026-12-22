@@ -3,14 +3,30 @@ import { update } from "../actions.js";
 import { state } from "../core/store.js";
 import { $ } from "./dom.js";
 import { newAt, openEditor } from "./editor.js";
-import { fmt, rangeOf } from "./format.js";
+import { fmt, rangeOf } from "../core/format.js";
 import { hourHeight, render } from "./grid.js";
 import { toast } from "./toast.js";
 
 let drag = null;
-let suppressUntil = 0;
+let swallowClick = null;
 
 export const isDragging = () => !!drag;
+
+function clearClickSwallow() {
+  if (!swallowClick) return;
+  document.removeEventListener("click", swallowClick, true);
+  swallowClick = null;
+}
+
+function swallowNextClick() {
+  clearClickSwallow();
+  swallowClick = (e) => {
+    if (!e.target.closest?.("#grid")) return;
+    e.stopPropagation();
+    clearClickSwallow();
+  };
+  document.addEventListener("click", swallowClick, true);
+}
 
 const snapM = (m) => {
   const s = state.settings.snap;
@@ -96,6 +112,7 @@ function startResizeTop(e, evEl, col) {
 
 function onPointerDown(e) {
   if (e.button !== 0) return;
+  clearClickSwallow();
   const rz = e.target.closest(".rz"),
     evEl = e.target.closest(".ev"),
     col = e.target.closest(".col");
@@ -230,13 +247,13 @@ function onPointerMove(e) {
 function dropCreate(d) {
   if (d.sel) d.sel.remove();
   if (!d.moved) return;
-  suppressUntil = performance.now() + 350;
+  swallowNextClick();
   openEditor(null, { day: d.day, start: d.a, end: d.b });
 }
 
 function dropMove(d) {
   if (!d.moved) return;
-  suppressUntil = performance.now() + 350;
+  swallowNextClick();
   const ev = d.ev,
     ncs = d.cs + d.dm;
   const newDay = ncs < 0 ? (d.day + 6) % 7 : d.day;
@@ -267,14 +284,14 @@ function onPointerUp() {
   } else if (d.type === "move") {
     dropMove(d);
   } else if (d.type === "resize") {
-    suppressUntil = performance.now() + 350;
+    swallowNextClick();
     if (d.newEnd != null && d.newEnd !== d.ev.end)
       update(() => {
         d.ev.end = d.newEnd;
       });
     else render();
   } else if (d.type === "resizeTop") {
-    suppressUntil = performance.now() + 350;
+    swallowNextClick();
     if (d.newStart != null && d.newStart !== d.ev.start)
       update(() => {
         d.ev.start = d.newStart;
@@ -289,6 +306,7 @@ export function initInteractions() {
   window.addEventListener("pointermove", onPointerMove);
   window.addEventListener("pointerup", onPointerUp);
   window.addEventListener("pointercancel", () => {
+    clearClickSwallow();
     if (drag) {
       if (drag.sel) drag.sel.remove();
       drag = null;
@@ -297,7 +315,6 @@ export function initInteractions() {
   });
 
   grid.addEventListener("click", (e) => {
-    if (performance.now() < suppressUntil) return;
     if (e.target.closest(".rz")) return;
     const evEl = e.target.closest(".ev");
     if (!evEl) return;
@@ -306,7 +323,6 @@ export function initInteractions() {
   });
 
   grid.addEventListener("dblclick", (e) => {
-    if (performance.now() < suppressUntil) return;
     if (e.target.closest(".ev")) return;
     const col = e.target.closest(".col");
     if (!col) return;

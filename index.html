@@ -32,7 +32,8 @@
   <body>
     <div class="wrap">
       <main id="app">
-        <div class="bar" role="toolbar" aria-label="Schedule tools">
+        <fieldset class="bar">
+          <legend class="sr-only">Schedule tools</legend>
           <div class="grow">
             <input
               class="title-in"
@@ -43,6 +44,8 @@
           </div>
           <button class="btn primary" id="addBtn">
             <svg
+              aria-hidden="true"
+              focusable="false"
               viewBox="0 0 16 16"
               fill="none"
               stroke="currentColor"
@@ -58,6 +61,8 @@
           </fieldset>
           <button class="btn" id="importBtn" aria-label="Import">
             <svg
+              aria-hidden="true"
+              focusable="false"
               viewBox="0 0 16 16"
               fill="none"
               stroke="currentColor"
@@ -73,10 +78,13 @@
               class="btn"
               id="exportBtn"
               aria-label="Save and export"
-              aria-haspopup="true"
+              aria-haspopup="menu"
+              aria-controls="exportMenu"
               aria-expanded="false"
             >
               <svg
+                aria-hidden="true"
+                focusable="false"
                 viewBox="0 0 16 16"
                 fill="none"
                 stroke="currentColor"
@@ -87,17 +95,24 @@
                 <path d="M8 2v8M5 7l3 3 3-3M2 10v3h12v-3" /></svg
               ><span class="lbl-sm-hide">Save &amp; export</span>
             </button>
-            <div class="menu" id="exportMenu" role="menu">
-              <button role="menuitem" data-x="png">
+            <div
+              class="menu"
+              id="exportMenu"
+              role="menu"
+              aria-labelledby="exportBtn"
+            >
+              <button role="menuitem" tabindex="-1" data-x="png">
                 Image (PNG)<small>For your phone or the fridge</small>
               </button>
-              <button role="menuitem" data-x="json">
+              <button role="menuitem" tabindex="-1" data-x="json">
                 Backup file (JSON)<small>Import it later to keep editing</small>
               </button>
             </div>
           </div>
           <button class="btn" id="settingsBtn" aria-label="Settings">
             <svg
+              aria-hidden="true"
+              focusable="false"
               viewBox="0 0 16 16"
               fill="none"
               stroke="currentColor"
@@ -116,7 +131,7 @@
             accept=".json,application/json"
             hidden
           />
-        </div>
+        </fieldset>
         <div class="board" id="board">
           <fieldset class="daytabs" id="daytabs" aria-label="Day"></fieldset>
           <div class="scroll"><div class="grid" id="grid"></div></div>

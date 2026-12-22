@@ -5,11 +5,6 @@ import { todayIdx } from "../core/time.js";
 import { $ } from "./dom.js";
 import { newAt } from "./editor.js";
 
-function closeMenu() {
-  $("exportMenu").classList.remove("open");
-  $("exportBtn").setAttribute("aria-expanded", "false");
-}
-
 function initTitle() {
   $("titleIn").addEventListener("input", () => {
     update(
@@ -74,24 +69,66 @@ function initView() {
 
 function initExportMenu() {
   const menu = $("exportMenu");
-  $("exportBtn").addEventListener("click", (e) => {
+  const btn = $("exportBtn");
+  const items = () => [...menu.querySelectorAll('[role="menuitem"]')];
+
+  function openMenu(at = 0) {
+    menu.classList.add("open");
+    btn.setAttribute("aria-expanded", "true");
+    const list = items();
+    if (list.length) list[(at + list.length) % list.length].focus();
+  }
+
+  function closeMenu({ focusTrigger = false } = {}) {
+    menu.classList.remove("open");
+    btn.setAttribute("aria-expanded", "false");
+    if (focusTrigger) btn.focus();
+  }
+
+  btn.addEventListener("click", (e) => {
     e.stopPropagation();
-    const open = !menu.classList.contains("open");
-    menu.classList.toggle("open", open);
-    $("exportBtn").setAttribute("aria-expanded", open);
-    if (open) menu.querySelector("button").focus();
+    if (menu.classList.contains("open")) closeMenu();
+    else openMenu(0);
   });
+
+  btn.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    e.preventDefault();
+    openMenu(e.key === "ArrowDown" ? 0 : -1);
+  });
+
+  menu.addEventListener("keydown", (e) => {
+    const list = items();
+    const i = list.indexOf(document.activeElement);
+    let next = null;
+    if (e.key === "ArrowDown") next = (i + 1) % list.length;
+    else if (e.key === "ArrowUp") next = (i - 1 + list.length) % list.length;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = list.length - 1;
+    else if (e.key === "Tab") {
+      closeMenu();
+      btn.focus();
+      return;
+    }
+    if (next == null) return;
+    e.preventDefault();
+    list[next].focus();
+  });
+
   menu.addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b) return;
-    closeMenu();
+    closeMenu({ focusTrigger: true });
     doExport(b.dataset.x).catch((err) => console.error("Export failed:", err));
   });
+
   document.addEventListener("click", (e) => {
     if (!e.target.closest(".menu-wrap")) closeMenu();
   });
+
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeMenu();
+    if (e.key === "Escape" && menu.classList.contains("open"))
+      closeMenu({ focusTrigger: true });
   });
 }
 

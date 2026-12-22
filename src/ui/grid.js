@@ -3,7 +3,7 @@ import { layoutDay, segmentsFor, visibleDays } from "../core/layout.js";
 import { state } from "../core/store.js";
 import { todayIdx } from "../core/time.js";
 import { $, esc } from "./dom.js";
-import { fmt, fmtHour, segRange } from "./format.js";
+import { fmt, fmtHour, segRange } from "../core/format.js";
 
 export function hourHeight() {
   return (
@@ -71,7 +71,7 @@ function renderGrid() {
       (it) => it.end > base && it.start < maxM,
     );
     layoutDay(items);
-    html += `<div class="col${d === t ? " today" : ""}" data-day="${d}" aria-label="${DAYS[d]}">`;
+    html += `<div class="col${d === t ? " today" : ""}" role="group" data-day="${d}" aria-label="${DAYS[d]}">`;
     for (const it of items) html += eventHTML(it, d, base, maxM, H);
     if (d === t) {
       const n = new Date(),
@@ -97,11 +97,9 @@ function eventHTML(it, d, base, maxM, H) {
     (short ? " short" : "") +
     (it.contOut ? " cont-out" : "") +
     (it.contIn ? " cont-in" : "");
-  const shortTime = it.contIn
-    ? "previous day – until " + fmt(ev.end)
-    : it.contOut
-      ? fmt(ev.start) + " – continues"
-      : fmt(ev.start);
+  let shortTime = fmt(ev.start);
+  if (it.contIn) shortTime = "previous day – until " + fmt(ev.end);
+  else if (it.contOut) shortTime += " – continues";
   const style =
     `--c:${COLORS[ev.color]};top:${top + 1}px;height:${height}px;` +
     `left:calc(${left}% + 3px);width:calc(${w}% - 6px)`;

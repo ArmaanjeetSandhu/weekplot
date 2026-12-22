@@ -2,7 +2,7 @@ import { clearEvents, replaceWeek, update } from "../actions.js";
 import { SAMPLE_FILE } from "../constants.js";
 import { loadSample, state } from "../core/store.js";
 import { $ } from "./dom.js";
-import { fmtHour, midnightLabel } from "./format.js";
+import { fmtHour, midnightLabel } from "../core/format.js";
 import { closeModal, openModal } from "./modal.js";
 import { toast } from "./toast.js";
 import { getTheme, onThemeChange, setTheme } from "./theme.js";

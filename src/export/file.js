@@ -1,8 +1,8 @@
 import { replaceWeek } from "../actions.js";
+import { notify } from "../core/notify.js";
 import { sanitize, serialize } from "../core/schema.js";
 import { state } from "../core/store.js";
 import { FormatError } from "../core/time.js";
-import { toast } from "../ui/toast.js";
 import { drawPNG } from "./png.js";
 
 const slug = () =>
@@ -21,7 +21,7 @@ function download(filename, data, type) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  toast(`Saved ${filename}`);
+  notify(`Saved ${filename}`);
 }
 
 export async function doExport(kind) {
@@ -29,10 +29,10 @@ export async function doExport(kind) {
     const txt = JSON.stringify(serialize(state), null, 2);
     download(slug() + ".json", txt, "application/json");
   } else if (kind === "png") {
-    toast("Drawing image…");
+    notify("Drawing image…");
     const failed = (err) => {
       console.warn("PNG export failed:", err);
-      toast("Couldn't create the image. Please try again.");
+      notify("Couldn't create the image. Please try again.");
     };
     try {
       const canvas = await drawPNG();
@@ -53,7 +53,7 @@ export async function importFromFile(file) {
     replaceWeek(data, `Imported ${data.title} (${data.events.length} events)`);
   } catch (err) {
     console.warn("Import failed:", err);
-    toast(
+    notify(
       err instanceof FormatError
         ? "Couldn't import: " + err.message
         : "That file isn't a Weekplot backup. Choose a .json file exported from here.",

@@ -1,3 +1,5 @@
+import { setRenderer } from "./actions.js";
+import { setNotifier } from "./core/notify.js";
 import {
   getLoadProblem,
   initStore,
@@ -12,7 +14,7 @@ import { initModals } from "./ui/modal.js";
 import { initSettings } from "./ui/settings.js";
 import { initShortcuts } from "./ui/shortcuts.js";
 import { initTheme } from "./ui/theme.js";
-import { toast } from "./ui/toast.js";
+import { toast, undoable } from "./ui/toast.js";
 import { initToolbar } from "./ui/toolbar.js";
 
 function initRefresh() {
@@ -31,6 +33,10 @@ function saveErrorMessage(e) {
 
 setSaveErrorHandler((e) => toast(saveErrorMessage(e), 10000));
 setPendingWeekHandler(() => render());
+setRenderer(render);
+setNotifier((message, action) =>
+  action ? undoable(message, action) : toast(message),
+);
 
 initTheme();
 initStore();

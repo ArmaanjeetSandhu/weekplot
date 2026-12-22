@@ -4,7 +4,7 @@ import { weekOrder } from "../core/layout.js";
 import { uid } from "../core/schema.js";
 import { state } from "../core/store.js";
 import { $ } from "./dom.js";
-import { fmt, midnightLabel } from "./format.js";
+import { fmt, midnightLabel } from "../core/format.js";
 import { closeModal, openModal } from "./modal.js";
 import { toast } from "./toast.js";
 
